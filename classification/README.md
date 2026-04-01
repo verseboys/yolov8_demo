@@ -18,16 +18,18 @@ pip install -r requirements.txt
 
 **推荐数据集：** ImageNet 子集 / 自定义分类数据集
 
-### 数据集目录结构
+### 数据集目录结构（分类任务，无需 YAML）
 
 ```
-datasets/
-├── images/
-│   ├── train/    # 训练图片
-│   └── val/      # 验证图片
-└── labels/
-    ├── train/    # 训练标注（YOLO 格式: class x_center y_center width height）
-    └── val/      # 验证标注
+datasets/cls/
+├── train/
+│   ├── class1/
+│   │   ├── img1.jpg
+│   │   └── ...
+│   └── class2/
+└── val/
+    ├── class1/
+    └── class2/
 ```
 
 ### 标注工具推荐
@@ -37,21 +39,27 @@ datasets/
 
 ## 训练
 
+一键训练命令：
+
+```bash
+python train.py --data ./datasets/cls --model yolov8n-cls.pt --epochs 100 --batch 16
+```
+
 ```bash
 # 基本训练
-python train.py --data ./data/dataset.yaml --model yolov8n.pt --epochs 100 --batch 16
+python train.py --data ./datasets/cls --model yolov8n-cls.pt --epochs 100 --batch 16
 
 # 使用 GPU
-python train.py --data ./data/dataset.yaml --model yolov8n.pt --epochs 100 --batch 16 --device 0
+python train.py --data ./datasets/cls --model yolov8n-cls.pt --epochs 100 --batch 16 --device 0
 
 # 恢复训练
-python train.py --data ./data/dataset.yaml --model yolov8n.pt --epochs 100 --resume --batch 16
+python train.py --data ./datasets/cls --model yolov8n-cls.pt --epochs 100 --resume --batch 16
 ```
 
 ### 训练参数说明
 | 参数 | 说明 | 默认值 |
 |------|------|--------|
-| `--data` | 数据集配置文件 | `./data/dataset.yaml` |
+| `--data` | 分类数据集目录 | `./datasets/cls` |
 | `--model` | 预训练模型 | `yolov8n-cls.pt` |
 | `--epochs` | 训练轮数 | 100 |
 | `--batch` | 批量大小 | 16 |
@@ -61,6 +69,9 @@ python train.py --data ./data/dataset.yaml --model yolov8n.pt --epochs 100 --res
 ```bash
 # 图片推理
 python inference.py --source ./test_images/ --model runs/train/exp/weights/best.pt
+
+
+python inference.py --source ./test_images/ --model runs/calssfiy/runs/train/exp/weights/best.pt
 
 # 视频推理
 python inference.py --source video.mp4
@@ -84,8 +95,8 @@ classification/
 ├── inference.py        # 推理脚本
 ├── requirements.txt    # 依赖包
 ├── data/
-│   └── dataset.yaml    # 数据集配置
-├── datasets/           # 数据集目录（需自行准备）
+│   └── README.txt      # 数据目录说明
+├── datasets/           # 分类数据集目录（train/val 按类别分文件夹）
 └── runs/               # 训练/推理结果（自动生成）
 ```
 
